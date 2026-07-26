@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlgoBot: Logic Odyssey</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <!-- Cybernetic brain / node grid logo -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+      </svg>
+      <h1>AlgoBot</h1>
+    </div>
+    
+    <div class="header-controls">
+      <div class="level-badge" id="btn-select-level" title="Select Level">
+        Level <span id="current-level-num">1</span>: <span id="current-level-name">Sequencing</span>
+      </div>
+      <div class="star-count" title="Total Stars Collected">
+        <svg viewBox="0 0 24 24">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        <span id="header-stars">0 / 0</span>
+      </div>
+      <button class="btn-icon" id="btn-help" title="How to Play">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Panel 1: Simulation Grid -->
+    <section class="panel grid-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Logic Sector</h2>
+        <div class="star-count" id="level-crystal-count" title="Crystals gathered in this level">
+          <svg viewBox="0 0 24 24" style="fill: var(--color-cyan);">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5" fill="none" stroke="var(--color-cyan)" stroke-width="2" />
+            <polygon points="12 6 18 10 18 14 12 18 6 14 6 10" fill="var(--color-cyan)" />
+          </svg>
+          <span id="gathered-crystals">0/0</span>
+        </div>
+      </div>
+      
+      <div class="canvas-container">
+        <canvas id="game-canvas"></canvas>
+        <canvas id="canvas-particles"></canvas>
+      </div>
+
+      <div class="level-instruction">
+        <strong id="instruction-title">Objective:</strong>
+        <span id="instruction-text">Write a sequence of commands to guide the AlgoBot to collect all power crystals.</span>
+      </div>
+
+      <div class="sim-controls">
+        <button class="btn-control primary" id="btn-play-simulation">
+          <svg viewBox="0 0 24 24">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          Run
+        </button>
+        <button class="btn-control" id="btn-step-simulation" title="Execute Next Step">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" />
+            <line x1="19" y1="5" x2="19" y2="19" />
+          </svg>
+          Step
+        </button>
+        <button class="btn-control" id="btn-stop-simulation" disabled title="Reset Grid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" fill="currentColor" />
+          </svg>
+          Reset
+        </button>
+
+        <div class="speed-control">
+          <span>Speed:</span>
+          <input type="range" id="slider-speed" min="1" max="5" value="3">
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Command Palette -->
+    <section class="panel palette-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Command Deck</h2>
+      </div>
+      <div class="palette-content">
+        <!-- Movements Section -->
+        <div class="palette-section">
+          <h3 class="section-subtitle">Navigation</h3>
+          <div class="commands-grid">
+            <div class="command-block block-move" data-command="forward" title="Move forward 1 tile">
+              <div class="block-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="18 15 12 9 6 15" />
+                  <polyline points="18 20 12 14 6 20" />
+                </svg>
+              </div>
+              <div class="block-info">
+                <span class="block-name">FORWARD</span>
+                <span class="block-desc">Move ahead 1 cell</span>
+              </div>
+            </div>
+            <div class="command-block block-turn" data-command="left" title="Rotate left 90 degrees">
+              <div class="block-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M3 12a9 9 0 1 0 9-9" />
+                  <polyline points="3 7 3 12 8 12" />
+                </svg>
+              </div>
+              <div class="block-info">
+                <span class="block-name">TURN LEFT</span>
+                <span class="block-desc">Rotate CCW 90°</span>
+              </div>
+            </div>
+            <div class="command-block block-turn" data-command="right" title="Rotate right 90 degrees">
+              <div class="block-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M21 12a9 9 0 1 1-9-9" />
+                  <polyline points="21 7 21 12 16 12" />
+                </svg>
+              </div>
+              <div class="block-info">
+                <span class="block-name">TURN RIGHT</span>
+                <span class="block-desc">Rotate CW 90°</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logic Section -->
+        <div class="palette-section" id="section-functions">
+          <h3 class="section-subtitle">Subroutines</h3>
+          <div class="commands-grid">
+            <div class="command-block block-func" data-command="func1" title="Call subroutine Func1">
+              <div class="block-icon">
+                <span style="font-family: var(--font-display); font-size: 0.9rem; font-weight: 800;">F1</span>
+              </div>
+              <div class="block-info">
+                <span class="block-name">CALL FUNC 1</span>
+                <span class="block-desc">Execute subroutine 1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conditions Section -->
+        <div class="palette-section" id="section-conditionals">
+          <h3 class="section-subtitle">Color Conditionals</h3>
+          <div class="commands-grid">
+            <div class="command-block block-cond" data-command="if_blue" title="Only execute next block if standing on blue tile">
+              <div class="block-icon">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: var(--color-cyan); box-shadow: var(--neon-cyan);"></span>
+              </div>
+              <div class="block-info">
+                <span class="block-name">IF BLUE</span>
+                <span class="block-desc">Run next block if on Blue</span>
+              </div>
+            </div>
+            <div class="command-block block-cond" data-command="if_magenta" title="Only execute next block if standing on magenta tile">
+              <div class="block-icon">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: var(--color-magenta); box-shadow: var(--neon-magenta);"></span>
+              </div>
+              <div class="block-info">
+                <span class="block-name">IF MAGENTA</span>
+                <span class="block-desc">Run next block if on Magenta</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Program Workspace -->
+    <section class="panel workspace-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Compiler Workspace</h2>
+        <button class="btn-control" id="btn-clear-workspace" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;">
+          Clear All
+        </button>
+      </div>
+      <div class="workspace-content">
+        <!-- Main Program -->
+        <div class="procedure-container active" id="proc-main" data-proc="main">
+          <div class="procedure-header">
+            <h3 class="procedure-title">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--color-cyan);"></span>
+              Main Method
+            </h3>
+            <span class="procedure-limit" id="limit-main">0 / 8 slots</span>
+          </div>
+          <div class="slots-queue" id="queue-main" title="Click command block to add, click placed block to delete">
+            <!-- Program slots injected here -->
+          </div>
+        </div>
+
+        <!-- Subroutine 1 -->
+        <div class="procedure-container" id="proc-func1" data-proc="func1">
+          <div class="procedure-header">
+            <h3 class="procedure-title">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--color-purple);"></span>
+              Subroutine Func1
+            </h3>
+            <span class="procedure-limit" id="limit-func1">0 / 4 slots</span>
+          </div>
+          <div class="slots-queue" id="queue-func1" title="Click command block to add, click placed block to delete">
+            <!-- Program slots injected here -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Level Complete Overlay (Victory Modal) -->
+  <div class="modal-overlay" id="modal-victory">
+    <div class="modal-content">
+      <div class="modal-icon victory">
+        <svg viewBox="0 0 24 24">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+      </div>
+      <h2 class="modal-title victory-title">Sector Cleared!</h2>
+      <p class="modal-desc" id="victory-message">Excellent coding! You optimized the instruction stack and gathered all crystals.</p>
+      
+      <div class="stars-rating">
+        <!-- 3 Stars -->
+        <svg viewBox="0 0 24 24" class="victory-star" id="star-1">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        <svg viewBox="0 0 24 24" class="victory-star" id="star-2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        <svg viewBox="0 0 24 24" class="victory-star" id="star-3">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+      </div>
+
+      <div class="modal-btns">
+        <button class="btn-action" id="btn-retry-victory">Retry</button>
+        <button class="btn-action highlight" id="btn-next-level">Next Sector</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulation Failed Overlay (Crash/Error Modal) -->
+  <div class="modal-overlay" id="modal-failed">
+    <div class="modal-content">
+      <div class="modal-icon fail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      </div>
+      <h2 class="modal-title fail-title">Execution Error</h2>
+      <p class="modal-desc" id="fail-message">The AlgoBot went offline. Make sure to stay on the grid and avoid obstacles!</p>
+      
+      <div class="modal-btns">
+        <button class="btn-action highlight" id="btn-retry-fail">Recalibrate Stack</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Selection Modal -->
+  <div class="modal-overlay" id="modal-level-select">
+    <div class="level-list-card">
+      <h2 class="modal-title" style="color: var(--color-cyan); margin-bottom: 0.5rem;">Select Mission Sector</h2>
+      <p style="color: var(--color-text-muted); font-size: 0.85rem;">Each sector introduces advanced problem-solving mechanics.</p>
+      
+      <div class="level-grid" id="level-selection-grid">
+        <!-- Populated via Javascript -->
+      </div>
+      
+      <div class="modal-btns" style="margin-top: 1.5rem;">
+        <button class="btn-action" id="btn-close-level-select">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help / Tutorial Modal -->
+  <div class="modal-overlay" id="modal-help">
+    <div class="modal-content help-modal-content">
+      <h2 class="modal-title" style="color: var(--color-cyan); text-align: center; margin-bottom: 1.5rem;">System Documentation</h2>
+      
+      <div class="help-step">
+        <div class="help-step-num">1</div>
+        <div class="help-step-text">
+          <strong>Select a Workspace:</strong> Click either <strong>Main Method</strong> or <strong>Subroutine Func1</strong> to activate that programming queue.
+        </div>
+      </div>
+      
+      <div class="help-step">
+        <div class="help-step-num">2</div>
+        <div class="help-step-text">
+          <strong>Build Your Script:</strong> Tap commands in the <strong>Command Deck</strong> to append them to your active workspace. Click any placed block in the workspace to delete it.
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="help-step-num">3</div>
+        <div class="help-step-text">
+          <strong>Subroutines (F1):</strong> Use the <strong>F1</strong> command inside Main to execute blocks in Subroutine Func1. This is crucial for repeating patterns and staying within space limits!
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="help-step-num">4</div>
+        <div class="help-step-text">
+          <strong>Conditionals (IF BLUE/MAGENTA):</strong> Conditional blocks act as "filters". When AlgoBot reaches a conditional block, it will only execute the <strong>very next action</strong> if it is standing on a tile of that matching color. Otherwise, it skips it!
+        </div>
+      </div>
+
+      <div class="help-step">
+        <div class="help-step-num">5</div>
+        <div class="help-step-text">
+          <strong>Gather and Solve:</strong> Run the simulation! Collect all glowing energy crystals and clear the mission. Earn stars by solving with minimal instructions.
+        </div>
+      </div>
+
+      <div class="modal-btns" style="margin-top: 1.5rem; justify-content: center;">
+        <button class="btn-action highlight" id="btn-close-help">Initiate System</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

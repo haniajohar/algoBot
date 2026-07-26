@@ -1,0 +1,23 @@
+{
+  "name": "algobot-logic-odyssey",
+  "version": "1.0.0",
+  "description": "A puzzle game teaching core problem-solving, sequencing, loops, subroutines, recursion, and conditional logic.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server -p 3000"
+  },
+  "keywords": [
+    "education",
+    "coding",
+    "game",
+    "programming",
+    "problem-solving",
+    "logic",
+    "puzzle"
+  ],
+  "author": "Antigravity AI",
+  "license": "MIT",
+  "dependencies": {
+    "http-server": "^14.1.1"
+  }
+}
